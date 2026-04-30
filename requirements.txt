@@ -1,0 +1,9 @@
+# Reference dependencies. You're free to use your own.
+numpy>=1.26
+pandas>=2.1
+pyarrow>=15.0
+scikit-learn>=1.4
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.5
+pytest>=8.0

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.egg-info/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Candidate work — don't accidentally publish to the public repo
+# (you can override per-fork)
+# *.joblib
+# *.pkl

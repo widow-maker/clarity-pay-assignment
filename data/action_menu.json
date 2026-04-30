@@ -1,0 +1,76 @@
+{
+  "actions": [
+    {
+      "name": "no_op",
+      "description": "Take no action this period.",
+      "cost_usd": 0.0,
+      "constraints": []
+    },
+    {
+      "name": "auto_reminder",
+      "description": "Automated SMS or email reminder.",
+      "cost_usd": 0.1,
+      "constraints": [
+        {
+          "type": "frequency_cap",
+          "max_per_account_per_7d": 3
+        },
+        {
+          "type": "no_contact_list",
+          "block_if_flag_true": true
+        }
+      ]
+    },
+    {
+      "name": "human_call",
+      "description": "Live agent outbound call.",
+      "cost_usd": 7.5,
+      "constraints": [
+        {
+          "type": "fdcpa_call_window_local",
+          "start_hour": 8,
+          "end_hour": 21
+        },
+        {
+          "type": "frequency_cap",
+          "max_per_account_per_7d": 2
+        },
+        {
+          "type": "no_contact_list",
+          "block_if_flag_true": true
+        }
+      ]
+    },
+    {
+      "name": "payment_plan",
+      "description": "Offer a structured 3-installment plan.",
+      "cost_usd": 2.0,
+      "constraints": [
+        {
+          "type": "frequency_cap",
+          "max_per_account_per_30d": 1
+        }
+      ]
+    },
+    {
+      "name": "settle_50pct",
+      "description": "Offer to settle for 50% of outstanding balance.",
+      "cost_usd": 1.0,
+      "constraints": [
+        {
+          "type": "frequency_cap",
+          "max_per_account_per_lifetime": 1
+        },
+        {
+          "type": "min_dpd",
+          "min_dpd": 30
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Costs are illustrative.",
+    "FDCPA call window is in the account's local time.",
+    "Frequency caps reflect collections best practice but are not strictly enforced in the historical log \u2014 your policy must enforce them."
+  ]
+}
