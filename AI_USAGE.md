@@ -2,7 +2,7 @@
 
 ## How I used AI
 
-Worked conversationally with Claude Code (Opus 4.7, 1M context) end to end. Claude wrote essentially all the code: estimators, bootstrap, reward model, policy, tests, plots, scripts, the FastAPI stub. My job was scoping, reviewing, pushing back on design, catching mistakes, and making trade-off calls. When I wanted to revamp something I described the change and had Claude do the rewrite. Branch `users/aashrith/NBA-collection` has the full record.
+Worked conversationally with Claude Code (Opus 4.7, 1M context) end to end. Claude wrote essentially all the code: estimators, bootstrap, reward model, policy, tests, plots, scripts, everything. My job was scoping, reviewing, pushing back on design, catching mistakes, and making trade-off calls. When I wanted to revamp something I described the change and had Claude do the rewrite. Branch `users/aashrith/NBA-collection` has the full record.
 
 ---
 
@@ -28,9 +28,9 @@ This set the eval-first framing for the project. The output of this prompt becam
 
 > wait, hold on. the scoring rule in qhat_policy is wrong.
 >
-> you have `score(x, a) = Q̂(x, a) - cost(a)`. but Q̂ is trained on `net_recovery_30d_usd` which is already gross minus action cost. so you're subtracting the cost twice. result is the policy biases toward cheap actions even when expensive ones produce higher net.
+> you have score = Q_hat - cost. but Q_hat is trained on `net_recovery_30d_usd` which is already gross minus action cost. so you're subtracting the cost twice. result is the policy biases toward cheap actions even when expensive ones produce higher net.
 >
-> drop the `- cost(a)` term. score is just `Q̂(x, a)`. put a comment in the file pointing at this trap so nobody (you included) reintroduces it on a future refactor. and add a line in the report about it - this is exactly the kind of bug refer.md was warning about.
+> drop the `- cost` term. score is just Q_hat. put a comment in the file pointing at this trap so nobody (you included) reintroduces it on a future refactor. and add a line in the report about it - this is exactly the kind of bug refer.md was warning about.
 
 Claude had written the buggy version; refer.md had flagged this exact trap from a previous attempt. I caught it before it shipped to the holdout. The fix is one line of code; the cost of missing it would have been a quietly-wrong submission. Comment is now at the top of `policy/qhat_policy.py` and the trap is called out in REPORT.md.
 

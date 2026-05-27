@@ -53,7 +53,7 @@ The reward is `net_recovery_30d_usd = gross - action_cost`. Two consequences wor
 
 ## 3. Assumptions
 
-The assumptions about the problem that justify the approach we took. These are what we believed before designing the solution - not consequences of the solution.
+The assumptions about the problem that helped designing the solution.
 
 1. **Unconfoundedness given X - `Y(a) ⊥ A | X`.** The recorded features capture every signal the human agent used when choosing an action. If this fails (and it probably does partly - agents use call-history reachability and gut feel that aren't in the schema), every observational estimate is biased. Largest residual uncertainty; only resolvable via shadow A/B.
 
@@ -73,7 +73,7 @@ The assumptions about the problem that justify the approach we took. These are w
 
 ## 4. The trap: selection bias
 
-The naive recipe - train a reward model, argmax over actions - produces inflated estimates. Reason: the historical data shows what happened when human agents chose actions. They didn't choose randomly; they chose actions they thought would help. So the rows where the logged policy chose `human_call` are not a random sample of accounts - they're the accounts agents thought were callable (reachable, responsive, recently contacted).
+The naive recipe - train a reward model, argmax over actions - produces inflated estimates. Reason: the historical data shows what happened when human agents chose actions. They didn't choose randomly; they chose actions they thought would help. 
 
 A model trained on these rows learns `E[reward | x, a, agent-chose-a]`, not the counterfactual `E[reward | x, a]`. When we extrapolate to "call everyone the features suggest," we predict outcomes for a population the model has never seen - accounts the agents deliberately skipped - and the prediction is systematically too optimistic.
 
@@ -536,17 +536,6 @@ Pilot stage needs enough decisions in the disagreement cohort to detect a meanin
 - **Soft rollback** (per-segment): pin a single segment to `LoggedPolicy` fallback via the Hybrid-policy mechanism (§9). Used when a per-segment monitor fires but the policy is fine elsewhere.
 - **Hard rollback** (global): flip the policy service's `model_version` config to a designated `logged_replay_v0` policy that replays the historical agents' stochastic action distribution. One config flag; rollout is seconds. Used for P1 monitor fires (FDCPA, no-contact, frequency-cap violations).
 - **Investigation rollback**: any P1/P2 fire automatically pages on-call within 15 minutes. The on-call's first move is decide hard vs. soft rollback based on the monitor's severity; investigation happens after the rollback, not before.
-
-### 11h. Items to build during deployment (priority-ranked, ~1 week)
-
-1. **Threshold sweep** (~half day) - fix the (15, 5, 10, 10) tuple before shadow.
-2. **Behavior-policy sanity check** (~half day) - fit `π̂_b(a|x)`, validate against in-log propensities.
-3. **Domain interviews to identify missing features** (~1-2 days) - highest leverage for closing residual confounder bias.
-4. **Online `POST /decide` API** (~half day) - wrap shipped policy in the stretch-goal FastAPI service.
-5. **Decision-log infrastructure** (~1 day) - append-only with the schema in §11a.
-6. **Monitor dashboards** (~half day) - Grafana over the warehouse, refresh every 5 min.
-7. **Rollback procedure rehearsal** (~half day) - actually execute a hard rollback in staging; measure time-to-revert.
-8. **Fairness audit** (~half day) - per-segment treatment distribution baseline before activation.
 
 ---
 
